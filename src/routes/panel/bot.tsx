@@ -1693,7 +1693,8 @@ function Terminal({ bot }: { bot: BotKey }) {
       <p className="mt-2 text-xs text-muted-foreground">
         Botun açılışından kapanışına kadar her satır kaydedilir: açılış adımları, Discord olayları
         (mesaj, üye, ses), komutlar, panel işlemleri ve API istekleri, uyarılar, hatalar ve kapanış.
-        Önceki çalışmalar 14 gün saklanır. Heroku'nun kendi yönlendirici logları burada yok.
+        Önceki çalışmalar 14 gün saklanır. Konteynerin kendi çıktısı sunucuda{" "}
+        <code>docker compose logs</code> ile görülür.
       </p>
     </Card>
   );

@@ -62,7 +62,7 @@ export function Accounts({ owner, me }: { owner: boolean; me: string }) {
         oturumları kapanır. Son 5 dakikadaki yasak ve susturmaları geri alınır, sildiği kanal ve
         roller yeniden kurulur. Dondurulan hesap giriş yapamaz; sadece owner açabilir. Tek owner
         donarsa panelden açılamaz: sunucuda{" "}
-        <code>heroku run -a admin-667-api -- admin667 unfreeze &lt;kullanıcı&gt;</code>{" "}
+        <code>cd ~/667-admin && docker compose exec panel admin667 unfreeze &lt;kullanıcı&gt;</code>{" "}
         çalıştırılır.
       </p>
       {q.error ? (

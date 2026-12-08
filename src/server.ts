@@ -83,8 +83,22 @@ const FORWARDED_HEADERS = [
   "x-background",
 ];
 
-async function proxyApi(request: Request, url: URL): Promise<Response> {
-  const apiOrigin = readEnv("HEROKU_API_ORIGIN");
+type Fetcher = { fetch: (request: Request) => Promise<Response> };
+
+/**
+ * Panel API'si kendi sunucumuzda, sadece 127.0.0.1'de çalışır ve internetten erişilemez.
+ * Worker ona Cloudflare Tunnel'dan geçen Workers VPC binding'iyle (PANEL_API) ulaşır.
+ * Binding yalnızca Cloudflare'de vardır; yerelde (vite dev) API_ORIGIN adresine istek atılır.
+ */
+function panelApiBinding(env: unknown): Fetcher | undefined {
+  const binding = (env as { PANEL_API?: { fetch?: unknown } } | null | undefined)?.PANEL_API;
+  return typeof binding?.fetch === "function" ? (binding as Fetcher) : undefined;
+}
+
+async function proxyApi(request: Request, url: URL, env: unknown): Promise<Response> {
+  const binding = panelApiBinding(env);
+  // Binding'de adresin host kısmı yönlendirmeyi etkilemez, yalnızca Host header'ı olur.
+  const apiOrigin = binding ? "http://panel.667.wtf" : readEnv("API_ORIGIN");
   const secret = readEnv("ORIGIN_SECRET");
   if (!apiOrigin || !secret) return jsonError(503, "Panel API yapılandırılmamış");
 
@@ -100,13 +114,14 @@ async function proxyApi(request: Request, url: URL): Promise<Response> {
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
   let upstream: Response;
   try {
-    upstream = await fetch(new URL(url.pathname + url.search, apiOrigin), {
+    const outgoing = new Request(new URL(url.pathname + url.search, apiOrigin), {
       method: request.method,
       headers,
       body: hasBody ? request.body : null,
       redirect: "manual",
       ...(hasBody ? { duplex: "half" } : {}),
     } as RequestInit);
+    upstream = await (binding ? binding.fetch(outgoing) : fetch(outgoing));
   } catch {
     return jsonError(502, "Panel API'ye ulaşılamadı");
   }
@@ -262,7 +277,7 @@ export default {
     }
 
     if (isApi) {
-      if (panel) return proxyApi(request, url);
+      if (panel) return proxyApi(request, url, env);
       try {
         const handled = await siteApi(request, url, env);
         if (handled) return handled;

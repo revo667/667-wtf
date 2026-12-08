@@ -166,12 +166,11 @@ function Levels() {
         ))}
       </ul>
       <p className="mt-4 text-xs text-muted-foreground">
-        Owner hesapları Heroku'daki PANEL_USERS ayarında durur ve panelden değiştirilemez: ele
-        geçirilmiş bir oturum kendini owner'a yükseltemesin. Admin ve mod hesaplarını owner'lar
-        Panel hesapları kartından ekler. Owner eklemek için:{" "}
-        <code className="font-mono text-foreground/80">
-          heroku config:set PANEL_USERS=... -a admin-667-api &gt; /dev/null
-        </code>
+        Owner hesapları sunucudaki PANEL_USERS ayarında (~/667-admin/.env) durur ve panelden
+        değiştirilemez: ele geçirilmiş bir oturum kendini owner'a yükseltemesin. Admin ve mod
+        hesaplarını owner'lar Panel hesapları kartından ekler. Owner eklemek için sunucuda .env'deki
+        PANEL_USERS düzenlenir, ardından{" "}
+        <code className="font-mono text-foreground/80">cd ~/667-admin && docker compose up -d</code>
       </p>
     </Card>
   );

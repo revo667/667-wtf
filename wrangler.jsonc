@@ -6,7 +6,7 @@
   "compatibility_flags": ["nodejs_compat"],
   // Tek Worker. Hangisine ne gösterileceği src/lib/hosts.ts ve src/server.ts'te ayrılır:
   //   667.wtf, www.667.wtf, www.revo667.com, admin.revo667.com → site (hesaplar revo667.com'da)
-  //   panel.667.wtf        → panel (+ /api → Heroku proxy)
+  //   panel.667.wtf        → panel (+ /api → kendi sunucumuzdaki backend, PANEL_API üzerinden)
   "routes": [
     { "pattern": "667.wtf", "custom_domain": true },
     { "pattern": "www.667.wtf", "custom_domain": true },
@@ -35,7 +35,15 @@
     "SITE_ORIGIN": "https://www.revo667.com",
     "ADMIN_LOGINS": "revo667",
   },
-  // Secret'lar repoda DEĞİL, bir kez şu komutlarla girilir:
+  // Panel API'si: kendi sunucumuzdaki backend (127.0.0.1:8667). Cloudflare Tunnel "667-tool" üzerinden
+  // Workers VPC servisi "667-panel-api" ile bağlanır; backend'in internette açık bir adresi yoktur.
+  "vpc_services": [
+    {
+      "binding": "PANEL_API",
+      "service_id": "01a253e8-05ac-7681-8fff-6c156eca8ec3",
+    },
+  ],
+  // Secret'lar repoda DEĞİL, bir kez şu komutla girilir:
   //   wrangler secret put ORIGIN_SECRET       (backend'deki ORIGIN_SECRET ile aynı)
-  //   wrangler secret put HEROKU_API_ORIGIN   (ör. https://<uygulama>.herokuapp.com)
+  // Yerelde (vite dev) binding olmadığından .env'de API_ORIGIN=http://127.0.0.1:8667 verilir.
 }
