@@ -91,8 +91,14 @@ type Fetcher = { fetch: (request: Request) => Promise<Response> };
  * Binding yalnızca Cloudflare'de vardır; yerelde (vite dev) API_ORIGIN adresine istek atılır.
  */
 function panelApiBinding(env: unknown): Fetcher | undefined {
-  const binding = (env as { PANEL_API?: { fetch?: unknown } } | null | undefined)?.PANEL_API;
-  return typeof binding?.fetch === "function" ? (binding as Fetcher) : undefined;
+  // nitro handler'a Cloudflare env'ini her zaman vermez; secret'lar gibi binding'ler de
+  // globalThis.__env__'de durur.
+  const cfEnv = (globalThis as { __env__?: Record<string, unknown> }).__env__;
+  for (const source of [env, cfEnv]) {
+    const binding = (source as { PANEL_API?: { fetch?: unknown } } | null | undefined)?.PANEL_API;
+    if (typeof binding?.fetch === "function") return binding as Fetcher;
+  }
+  return undefined;
 }
 
 async function proxyApi(request: Request, url: URL, env: unknown): Promise<Response> {
